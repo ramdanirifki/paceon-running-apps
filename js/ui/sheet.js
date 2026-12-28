@@ -29,6 +29,8 @@ export function openSheet({ session, log, onSave, onUndo }) {
       ${editing ? '<button class="btn-text danger" id="f-undo" type="button">Batalkan selesai</button>' : ''}
     </div></div>`;
   document.body.appendChild(scrim);
+  document.documentElement.classList.add('modal-open');
+  document.body.classList.add('modal-open');
 
   const $ = (id) => scrim.querySelector('#' + id);
   const prevFocus = document.activeElement;
@@ -37,6 +39,8 @@ export function openSheet({ session, log, onSave, onUndo }) {
     if (closed) return;
     closed = true;
     scrim.remove();
+    document.documentElement.classList.remove('modal-open');
+    document.body.classList.remove('modal-open');
     document.removeEventListener('keydown', onKey);
     window.removeEventListener('popstate', onPop);
     if (!fromPop && history.state && history.state.mcSheet) history.back();
@@ -48,6 +52,7 @@ export function openSheet({ session, log, onSave, onUndo }) {
   document.addEventListener('keydown', onKey);
   window.addEventListener('popstate', onPop);
   scrim.addEventListener('click', (e) => { if (e.target === scrim) close(); });
+  scrim.addEventListener('touchmove', (e) => { if (e.target === scrim) e.preventDefault(); }, { passive: false });
 
   const parseKm = () => {
     const t = $('f-km').value.trim().replace(',', '.');
