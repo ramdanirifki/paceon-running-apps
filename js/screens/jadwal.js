@@ -2,7 +2,7 @@
 import { TOTAL_WEEKS, START, MS, CUT, RAMADAN, PH, buildWeek, weekTarget, sessionDate, startPosition } from '../program.js';
 import { getLogs, getLog, saveLog, removeLog } from '../storage.js';
 import { openSheet } from '../ui/sheet.js';
-import { ICON, pad2, fmtKm, weekProgress, allSessions } from '../util.js';
+import { ICON, pad2, fmtKm, weekProgress } from '../util.js';
 
 export function render(root, { state, render: rerender }) {
   const { w } = state;
@@ -14,8 +14,6 @@ export function render(root, { state, render: rerender }) {
   const done = !!(getLog(id) && getLog(id).done);
   const wp = weekProgress(w, logs);
   const ph = PH(w);
-  const totalAll = allSessions().length;
-  const doneAll = allSessions().filter((y) => logs[y.id] && logs[y.id].done).length;
   const target = w === TOTAL_WEEKS ? `Target ${fmtKm(weekTarget(w))} km + marathon` : `Target ${fmtKm(weekTarget(w))} km`;
   const cur = startPosition(new Date());
   const isToday = cur.w === w && cur.s === s;
@@ -37,9 +35,8 @@ export function render(root, { state, render: rerender }) {
   root.innerHTML = `
     <div class="row"><span class="wk">WEEK ${pad2(w)} / ${TOTAL_WEEKS}</span><span class="mono t2">Sesi ${s + 1}/${sessions.length}</span></div>
     <div class="strip" aria-hidden="true">${strip}</div>
-    <div class="mono t2" style="margin:-4px 0 12px">Total latihan <b style="color:var(--accent)">${doneAll}/${totalAll}</b> selesai</div>
-    <div class="chips"><span class="chip">${ph.n}</span>${CUT.includes(w) ? '<span class="chip neutral">RECOVERY WEEK</span>' : ''}${RAMADAN.includes(w) ? '<span class="chip ramadan">RAMADAN</span>' : ''}
-      <span class="tgt">${target} · ${wp.done}/${wp.total} selesai</span></div>
+    <div class="chips"><span class="chip">${ph.n}</span>${CUT.includes(w) ? '<span class="chip neutral">RECOVERY WEEK</span>' : ''}${RAMADAN.includes(w) ? '<span class="chip ramadan">RAMADAN</span>' : ''}</div>
+    <div class="tgt" style="margin-top:8px">${target} · ${wp.done}/${wp.total} selesai</div>
     <div class="picker">
       <button class="sq" id="wprev" aria-label="Minggu sebelumnya" ${w === 1 ? 'disabled style="opacity:.4"' : ''}>${ICON.left}</button>
       <select id="wsel" aria-label="Pilih minggu">${opts}</select>

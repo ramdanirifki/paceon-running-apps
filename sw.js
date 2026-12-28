@@ -1,4 +1,4 @@
-const CACHE = 'mc-v27';
+const CACHE = 'mc-v28';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'css/styles.css',
   'js/app.js', 'js/program.js', 'js/storage.js', 'js/util.js', 'js/xlsx.js',
