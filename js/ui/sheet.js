@@ -1,5 +1,5 @@
 // js/ui/sheet.js — bottom sheet "Catat latihan"
-import { esc, fmtKm, fmtDur, parseDur, fmtPace } from '../util.js';
+import { esc, fmtKm, fmtDur, parseDur, fmtPace, toast } from '../util.js';
 
 export function openSheet({ session, log, onSave, onUndo }) {
   const editing = !!(log && log.done);
@@ -21,7 +21,7 @@ export function openSheet({ session, log, onSave, onUndo }) {
     <div class="field"><label class="mono" for="f-note">Catatan (opsional)</label>
       <textarea id="f-note" placeholder="Opsional">${editing && log.note ? esc(log.note) : ''}</textarea></div>
     <div class="hint err" id="f-err" role="alert"></div>
-    <button class="btn-primary" id="f-save" type="button" disabled>Simpan</button>
+    <button class="btn-primary is-disabled" id="f-save" type="button" aria-disabled="true">Simpan</button>
     ${editing ? `<div class="acts">
       <button class="btn-text" id="f-none" type="button">Batal</button>
       <button class="btn-text danger" id="f-undo" type="button">Batalkan selesai</button>
@@ -58,11 +58,17 @@ export function openSheet({ session, log, onSave, onUndo }) {
     const v = Number(t);
     return isFinite(v) && v >= 0 && v < 500 ? v : NaN;
   };
+  const isReady = () => {
+    const km = parseKm(), d = parseDur($('f-dur').value);
+    return km !== null && !isNaN(km) && d !== null && !isNaN(d) && d > 0 && rpe !== null;
+  };
   const upd = () => {
     const km = parseKm(), d = parseDur($('f-dur').value);
     $('f-pace').textContent = km && d && !isNaN(km) && !isNaN(d) ? 'Pace rata-rata: ' + fmtPace(d, km) : '';
     $('f-err').textContent = '';
-    $('f-save').disabled = !(km !== null && !isNaN(km) && d !== null && !isNaN(d) && d > 0 && rpe !== null);
+    const ok = isReady();
+    $('f-save').setAttribute('aria-disabled', String(!ok));
+    $('f-save').classList.toggle('is-disabled', !ok);
   };
   $('f-km').addEventListener('input', upd);
   $('f-dur').addEventListener('input', upd);
@@ -77,9 +83,14 @@ export function openSheet({ session, log, onSave, onUndo }) {
 
   $('f-save').addEventListener('click', () => {
     const km = parseKm(), dur = parseDur($('f-dur').value);
-    if (km === null || isNaN(km)) return ($('f-err').textContent = 'Jarak tidak valid.');
-    if (!dur || isNaN(dur)) return ($('f-err').textContent = 'Durasi tidak valid. Gunakan m:ss, mm:ss, atau h:mm:ss.');
-    if (!rpe) return ($('f-err').textContent = 'Pilih RPE terlebih dahulu.');
+    if (km === null || isNaN(km) || !dur || isNaN(dur) || !rpe) {
+      const msg = (km !== null && isNaN(km)) ? 'Jarak tidak valid.'
+        : (dur !== null && isNaN(dur)) ? 'Format durasi tidak valid (contoh: 31:20).'
+        : 'Isi jarak, durasi, dan RPE terlebih dahulu.';
+      $('f-err').textContent = msg;
+      toast(msg);
+      return;
+    }
     const e = { done: true, doneAt: editing ? log.doneAt : new Date().toISOString(), km, dur, rpe };
     const n = $('f-note').value.trim();
     if (n) e.note = n;
