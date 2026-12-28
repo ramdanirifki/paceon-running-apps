@@ -38,6 +38,7 @@ main{padding:calc(16px + env(safe-area-inset-top)) 20px calc(var(--nav-h) + 24px
 .chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .chip{font-family:var(--f-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.14em;padding:5px 10px;border-radius:10px;color:var(--accent);background:var(--accent-wash);white-space:nowrap}
 .chip.neutral{color:var(--text-2);background:var(--surface-2)}
+.chip.ramadan{color:#F5C451;background:rgba(245,196,81,.12)}
 .chip.btn{min-height:44px;display:inline-flex;align-items:center;border:1px solid var(--accent-dim)}
 .tgt{font-size:13px;color:var(--text-2)}
 

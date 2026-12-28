@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { startPosition, weekTarget, buildWeek, CUT, TOTAL_WEEKS } from '../js/program.js';
+import { startPosition, weekTarget, buildWeek, CUT, RAMADAN, TOTAL_WEEKS } from '../js/program.js';
 
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log('ok -', name); };
@@ -11,8 +11,8 @@ t('startPosition', () => {
 
 t('weekTarget', () => {
   const exp = {
-    1:29,2:31,3:35,4:27,5:37,6:36,7:40,8:31,9:42,10:42,11:45,12:33,13:45,14:47,
-    15:46,16:33,17:49,18:50,19:50.5,20:38,21:52,22:53,23:53,24:37,25:55,26:55,27:58,28:41,
+    1:29,2:31,3:35,4:27,5:37,6:36,7:25,8:23,9:26,10:26,11:24,12:31,13:38,14:41,
+    15:45,16:33,17:49,18:50,19:50.5,20:38,21:52,22:53,23:53,24:37,25:55,26:55,27:58,28:41,
     29:57,30:57,31:56,32:40,33:43,34:32,35:16
   };
   assert.equal(TOTAL_WEEKS, 35);
@@ -25,7 +25,12 @@ t('card content', () => {
   c = buildWeek(1)[1];
   assert.equal(c.t,'EASY RUN + STRIDES'); assert.equal(c.k,6); assert.ok(c.i.startsWith('Easy 4 km. Lanjut 4 strides'));
   assert.ok(CUT.includes(4)); assert.equal(buildWeek(4)[1].t,'LIGHT TEMPO RUN'); assert.equal(buildWeek(4)[1].k,6);
-  assert.equal(buildWeek(10)[1].t,'INTERVAL'); assert.equal(buildWeek(10)[1].k,8);
+  assert.equal(buildWeek(14)[1].t,'INTERVAL'); assert.equal(buildWeek(14)[1].k,8);
+  for (const w of RAMADAN) {
+    const wk = buildWeek(w);
+    assert.ok(wk[3].k <= 10, 'Ramadan long run <= 10 km, week ' + w);
+    assert.ok(wk[3].i.includes('Ramadan'), 'Ramadan note on week ' + w);
+  }
   c = buildWeek(21)[3];
   assert.equal(c.t,'LONG RUN'); assert.equal(c.k,25);
   assert.ok(c.i.includes('21 km pertama santai, lalu 4 km terakhir di pace maraton 5:55–6:15 /km (RPE 5)'));

@@ -1,5 +1,5 @@
 // js/screens/jadwal.js
-import { TOTAL_WEEKS, START, MS, CUT, PH, buildWeek, weekTarget, sessionDate, startPosition } from '../program.js';
+import { TOTAL_WEEKS, START, MS, CUT, RAMADAN, PH, buildWeek, weekTarget, sessionDate, startPosition } from '../program.js';
 import { getLogs, getLog, saveLog, removeLog } from '../storage.js';
 import { openSheet } from '../ui/sheet.js';
 import { ICON, pad2, fmtKm, weekProgress, allSessions } from '../util.js';
@@ -29,7 +29,7 @@ export function render(root, { state, render: rerender }) {
 
   const opts = Array.from({ length: TOTAL_WEEKS }, (_, i) => {
     const d = sessionDate(i + 1, 0);
-    return `<option value="${i + 1}" ${i + 1 === w ? 'selected' : ''}>Week ${pad2(i + 1)} · ${d.getDate()} ${MS[d.getMonth()]}</option>`;
+    return `<option value="${i + 1}" ${i + 1 === w ? 'selected' : ''}>Week ${pad2(i + 1)} · ${d.getDate()} ${MS[d.getMonth()]}${RAMADAN.includes(i + 1) ? ' · Ramadan' : ''}</option>`;
   }).join('');
 
   const first = w === 1 && s === 0, last = w === TOTAL_WEEKS && s === sessions.length - 1;
@@ -38,7 +38,7 @@ export function render(root, { state, render: rerender }) {
     <div class="row"><span class="wk">WEEK ${pad2(w)} / ${TOTAL_WEEKS}</span><span class="mono t2">Sesi ${s + 1}/${sessions.length}</span></div>
     <div class="strip" aria-hidden="true">${strip}</div>
     <div class="mono t2" style="margin:-4px 0 12px">Total latihan <b style="color:var(--accent)">${doneAll}/${totalAll}</b> selesai</div>
-    <div class="chips"><span class="chip">${ph.n}</span>${CUT.includes(w) ? '<span class="chip neutral">RECOVERY WEEK</span>' : ''}
+    <div class="chips"><span class="chip">${ph.n}</span>${CUT.includes(w) ? '<span class="chip neutral">RECOVERY WEEK</span>' : ''}${RAMADAN.includes(w) ? '<span class="chip ramadan">RAMADAN</span>' : ''}
       <span class="tgt">${target} · ${wp.done}/${wp.total} selesai</span></div>
     <div class="picker">
       <button class="sq" id="wprev" aria-label="Minggu sebelumnya" ${w === 1 ? 'disabled style="opacity:.4"' : ''}>${ICON.left}</button>
