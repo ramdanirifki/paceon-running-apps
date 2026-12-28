@@ -1,6 +1,19 @@
 // js/ui/sheet.js — bottom sheet "Catat latihan"
 import { esc, fmtKm, fmtDur, parseDur, fmtPace, toast } from '../util.js';
 
+const RPE_DESC = {
+  1: '1 — Sangat ringan (seperti jalan santai)',
+  2: '2 — Ringan (napas sangat lega)',
+  3: '3 — Santai (masih bisa ngobrol lancar)',
+  4: '4 — Nyaman (cocok untuk easy / long run)',
+  5: '5 — Sedang (usaha stabil, kalimat pendek)',
+  6: '6 — Agak berat (tempo ringan)',
+  7: '7 — Berat (napas memburu, susah bicara)',
+  8: '8 — Sangat berat (interval keras)',
+  9: '9 — Hampir maksimal (sprint pendek)',
+  10: '10 — Maksimal (habis-habisan)',
+};
+
 export function openSheet({ session, log, onSave, onUndo }) {
   const editing = !!(log && log.done);
   const scrim = document.createElement('div');
@@ -16,8 +29,9 @@ export function openSheet({ session, log, onSave, onUndo }) {
     <div class="field"><label class="mono" for="f-dur">Durasi (m:ss atau h:mm:ss)</label>
       <input id="f-dur" inputmode="numeric" autocomplete="off" placeholder="mis. 31:20" value="${editing && log.dur ? fmtDur(log.dur) : ''}">
       <div class="hint" id="f-pace" aria-live="polite"></div></div>
-    <div class="field"><div class="mono" id="rpe-l">RPE (1–10)</div>
-      <div class="rpe" role="group" aria-labelledby="rpe-l">${[1,2,3,4,5,6,7,8,9,10].map((n) => `<button type="button" data-r="${n}" aria-pressed="${rpe === n}" aria-label="RPE ${n}">${n}</button>`).join('')}</div></div>
+    <div class="field"><div class="mono" id="rpe-l">RPE · Tingkat kelelahan (1–10)</div>
+      <div class="rpe" role="group" aria-labelledby="rpe-l">${[1,2,3,4,5,6,7,8,9,10].map((n) => `<button type="button" data-r="${n}" aria-pressed="${rpe === n}" aria-label="RPE ${n}">${n}</button>`).join('')}</div>
+      <div class="hint" id="f-rpe-desc" aria-live="polite"></div></div>
     <div class="field"><label class="mono" for="f-note">Catatan (opsional)</label>
       <textarea id="f-note" placeholder="Opsional">${editing && log.note ? esc(log.note) : ''}</textarea></div>
     <div class="hint err" id="f-err" role="alert"></div>
@@ -65,6 +79,7 @@ export function openSheet({ session, log, onSave, onUndo }) {
   const upd = () => {
     const km = parseKm(), d = parseDur($('f-dur').value);
     $('f-pace').textContent = km && d && !isNaN(km) && !isNaN(d) ? 'Pace rata-rata: ' + fmtPace(d, km) : '';
+    $('f-rpe-desc').textContent = rpe ? RPE_DESC[rpe] : '1–2 Santai · 3–4 Nyaman · 5–6 Sedang · 7–8 Berat · 9–10 Maks';
     $('f-err').textContent = '';
     const ok = isReady();
     $('f-save').setAttribute('aria-disabled', String(!ok));
