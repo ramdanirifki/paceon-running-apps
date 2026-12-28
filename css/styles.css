@@ -131,4 +131,10 @@ nav button[aria-current=page]{color:var(--accent)}
 .rpe button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
 .sheet .acts{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:8px}
 
+/* splash */
+.splash{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .25s ease}
+.splash.hide{opacity:0;pointer-events:none}
+.sp-name{font-family:var(--f-display);font-style:italic;font-weight:800;font-stretch:118%;font-size:32px;letter-spacing:.04em;color:var(--accent)}
+.sp-tag{font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--text-2)}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

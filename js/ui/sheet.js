@@ -32,9 +32,21 @@ export function openSheet({ session, log, onSave, onUndo }) {
 
   const $ = (id) => scrim.querySelector('#' + id);
   const prevFocus = document.activeElement;
-  const close = () => { scrim.remove(); document.removeEventListener('keydown', onKey); prevFocus && prevFocus.focus && prevFocus.focus(); };
+  let closed = false;
+  const close = (fromPop = false) => {
+    if (closed) return;
+    closed = true;
+    scrim.remove();
+    document.removeEventListener('keydown', onKey);
+    window.removeEventListener('popstate', onPop);
+    if (!fromPop && history.state && history.state.mcSheet) history.back();
+    prevFocus && prevFocus.focus && prevFocus.focus();
+  };
   const onKey = (e) => { if (e.key === 'Escape') close(); };
+  const onPop = () => close(true);
+  history.pushState({ mcSheet: true }, '');
   document.addEventListener('keydown', onKey);
+  window.addEventListener('popstate', onPop);
   scrim.addEventListener('click', (e) => { if (e.target === scrim) close(); });
 
   const parseKm = () => {
@@ -75,5 +87,10 @@ export function openSheet({ session, log, onSave, onUndo }) {
     close(); onSave({ done: true, doneAt: new Date().toISOString() });
   });
   if (editing) $('f-undo').addEventListener('click', () => { close(); onUndo(); });
-  setTimeout(() => $('f-km').focus(), 50);
+  setTimeout(() => {
+    const el = $('f-km');
+    if (!el) return;
+    el.focus();
+    try { const l = el.value.length; el.setSelectionRange(l, l); } catch (e) {}
+  }, 50);
 }

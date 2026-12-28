@@ -55,7 +55,7 @@ function chart(bars) {
       `<text x="${x + bw / 2}" y="${top + H - Math.max(ht, ha) - 5}" text-anchor="middle" style="font-size:8px"><tspan style="fill:${b.a > 0 ? '#CCFF00' : '#6B716C'}">${fmtKm(b.a)}</tspan><tspan>/${fmtKm(b.t)}</tspan></text>` +
       `<text x="${x + bw / 2}" y="${top + H + 14}" text-anchor="middle">${esc(b.l)}</text>`;
   }).join('');
-  return `<div class="chart"><svg width="${W}" height="${H + 24}" viewBox="0 0 ${W} ${H + 24}" role="img" aria-label="Grafik jarak aktual dibanding target">${body}</svg></div>`;
+  return `<div class="chart"><svg width="${W}" height="${top + H + 22}" viewBox="0 0 ${W} ${top + H + 22}" role="img" aria-label="Grafik jarak aktual dibanding target">${body}</svg></div>`;
 }
 
 export function render(root, { render: rerender }) {
@@ -85,7 +85,7 @@ export function render(root, { render: rerender }) {
     list = allSessions();
     bars = Array.from({ length: TOTAL_WEEKS }, (_, i) => {
       const ss = weekSessions(i + 1);
-      return { l: pad2(i + 1), t: ss.reduce((t, x) => t + x.k, 0), a: ss.filter((x) => isDone(logs, x)).reduce((t, x) => t + actualKm(logs, x), 0) };
+      return { l: 'W' + (i + 1), t: ss.reduce((t, x) => t + x.k, 0), a: ss.filter((x) => isDone(logs, x)).reduce((t, x) => t + actualKm(logs, x), 0) };
     });
   }
 

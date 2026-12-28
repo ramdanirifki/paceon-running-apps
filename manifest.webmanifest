@@ -1,6 +1,6 @@
 {
-  "name": "Marathon Coach",
-  "short_name": "Marathon",
+  "name": "Paceon",
+  "short_name": "Paceon",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
