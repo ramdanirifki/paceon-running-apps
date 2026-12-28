@@ -47,5 +47,11 @@ if (splash) {
 }
 
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!reloading) { reloading = true; location.reload(); }
+  });
+  window.addEventListener('load', () =>
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {})
+  );
 }
