@@ -35,14 +35,14 @@ export function render(root, { state, render: rerender }) {
   root.innerHTML = `
     <div class="row"><span class="wk">WEEK ${pad2(w)} / ${TOTAL_WEEKS}</span><span class="mono t2">Sesi ${s + 1}/${sessions.length}</span></div>
     <div class="strip" aria-hidden="true">${strip}</div>
-    <div class="chips"><span class="chip">${ph.n}</span>${CUT.includes(w) ? '<span class="chip neutral">RECOVERY WEEK</span>' : ''}${RAMADAN.includes(w) ? '<span class="chip ramadan">RAMADAN</span>' : ''}</div>
+    <div class="chips"><span class="chip">${ph.n}</span>${CUT.includes(w) ? '<span class="chip neutral">RECOVERY WEEK</span>' : ''}</div>
     <div class="tgt" style="margin-top:8px">${target} · ${wp.done}/${wp.total} selesai</div>
     <div class="picker">
       <button class="sq" id="wprev" aria-label="Minggu sebelumnya" ${w === 1 ? 'disabled style="opacity:.4"' : ''}>${ICON.left}</button>
       <select id="wsel" aria-label="Pilih minggu">${opts}</select>
       <button class="sq" id="wnext" aria-label="Minggu berikutnya" ${w === TOTAL_WEEKS ? 'disabled style="opacity:.4"' : ''}>${ICON.right}</button>
     </div>
-    ${isToday ? '' : '<div style="margin:-4px 0 14px"><button class="chip btn" id="today">Hari ini</button></div>'}
+    ${isToday ? '' : '<button class="btn-today" id="today" type="button">Lihat latihan hari ini</button>'}
     <article class="card ${x.race ? 'race' : ''} anim" id="card" style="--dx:${state.dx || 0}px">
       ${x.race ? '<span class="race-pill">MARATHON</span>' : ''}
       <div class="mono t2">${x.d}</div>
