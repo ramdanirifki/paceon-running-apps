@@ -26,8 +26,10 @@ export function openSheet({ session, log, onSave, onUndo }) {
   let rpe = editing && log.rpe ? log.rpe : null;
 
   scrim.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" tabindex="-1">
-    <div class="mono t2">${esc(session.d)}</div>
-    <h2 id="sh-t">${editing ? 'Edit latihan' : 'Catat latihan'}</h2>
+    <div class="sh-head">
+      <div><div class="mono t2">${esc(session.d)}</div><h2 id="sh-t">${editing ? 'Edit latihan' : 'Catat latihan'}</h2></div>
+      <button class="sh-x" id="f-close" type="button" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
     <div class="field"><label class="mono" for="f-km">Jarak aktual (km)</label>
       <input id="f-km" inputmode="decimal" autocomplete="off" placeholder="Target ${esc(fmtKm(session.k))} km" value="${esc(kmVal)}"></div>
     <div class="field"><div class="mono" id="dur-l">Durasi</div>
@@ -44,10 +46,7 @@ export function openSheet({ session, log, onSave, onUndo }) {
       <textarea id="f-note" placeholder="Opsional">${editing && log.note ? esc(log.note) : ''}</textarea></div>
     <div class="hint err" id="f-err" role="alert"></div>
     <button class="btn-primary is-disabled" id="f-save" type="button" aria-disabled="true">Simpan</button>
-    ${editing ? `<div class="acts">
-      <button class="btn-text" id="f-none" type="button">Batal</button>
-      <button class="btn-text danger" id="f-undo" type="button">Batalkan selesai</button>
-    </div>` : ''}</div>`;
+    ${editing ? `<div class="acts"><button class="btn-text danger" id="f-undo" type="button">Batalkan selesai</button></div>` : ''}</div>`;
   document.body.appendChild(scrim);
   document.documentElement.classList.add('modal-open');
   document.body.classList.add('modal-open');
@@ -72,6 +71,7 @@ export function openSheet({ session, log, onSave, onUndo }) {
   document.addEventListener('keydown', onKey);
   window.addEventListener('popstate', onPop);
   scrim.addEventListener('click', (e) => { if (e.target === scrim) close(); });
+  $('f-close').addEventListener('click', () => close());
   scrim.addEventListener('touchmove', (e) => { if (e.target === scrim) e.preventDefault(); }, { passive: false });
 
   const parseKm = () => {
@@ -131,9 +131,6 @@ export function openSheet({ session, log, onSave, onUndo }) {
     if (n) e.note = n;
     close(); onSave(e);
   });
-  if (editing) {
-    $('f-none').addEventListener('click', () => close());
-    $('f-undo').addEventListener('click', () => { close(); onUndo(); });
-  }
+  if (editing) $('f-undo').addEventListener('click', () => { close(); onUndo(); });
   scrim.querySelector('.sheet').focus({ preventScroll: true });
 }

@@ -124,6 +124,10 @@ html.modal-open,body.modal-open{overflow:hidden;overscroll-behavior:none}
 .sheet{width:100%;max-width:480px;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--surface-1);border-radius:24px 24px 0 0;border:1px solid var(--border);padding:16px 18px calc(16px + env(safe-area-inset-bottom));animation:up .2s ease-out}
 @keyframes up{from{transform:translateY(40px)}}
 .sheet h2{font-family:var(--f-display);font-style:italic;font-weight:800;font-stretch:118%;text-transform:uppercase;font-size:20px;margin:2px 0 10px}
+.sh-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.sh-x{width:44px;height:44px;margin:-8px -8px 0 0;border-radius:12px;display:grid;place-items:center;color:var(--text-2);flex:none}
+.sh-x:active{background:var(--surface-2)}
+.sh-x svg{width:20px;height:20px}
 .field{margin-top:10px}
 .field label{display:block;margin-bottom:4px}
 .field input,.field textarea{width:100%;min-height:44px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);padding:10px 12px}
