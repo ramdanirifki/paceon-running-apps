@@ -151,5 +151,9 @@ html.modal-open,body.modal-open{overflow:hidden;overscroll-behavior:none}
 .cfm-box p{color:var(--text-1);margin-bottom:16px}
 .cfm-acts{display:flex;gap:10px}
 .cfm-acts>*{flex:1;height:46px;margin-top:0}
+.scrim.busy{align-items:center;padding:20px;z-index:35}
+.busy-box{display:flex;align-items:center;gap:12px;background:var(--surface-1);border:1px solid var(--border);border-radius:16px;padding:14px 18px;font-size:14px;font-weight:500}
+.spin{width:20px;height:20px;border-radius:50%;border:2.5px solid var(--surface-2);border-top-color:var(--accent);animation:spin .65s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

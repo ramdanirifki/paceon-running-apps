@@ -53,6 +53,16 @@ export function toast(msg) {
   setTimeout(() => el.remove(), 2600);
 }
 
+export async function withLoading(msg, fn, ms = 420) {
+  const sc = document.createElement('div');
+  sc.className = 'scrim busy';
+  sc.innerHTML = `<div class="busy-box" role="status" aria-live="polite"><i class="spin" aria-hidden="true"></i><span>${esc(msg)}</span></div>`;
+  document.body.appendChild(sc);
+  await new Promise((r) => setTimeout(r, ms));
+  try { return await fn(); }
+  finally { sc.remove(); }
+}
+
 export function askConfirm(msg, { okText = 'Ya', cancelText = 'Batal', danger = false } = {}) {
   return new Promise((resolve) => {
     const sc = document.createElement('div');

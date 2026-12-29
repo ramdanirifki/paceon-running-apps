@@ -1,7 +1,7 @@
 // js/screens/pengaturan.js
 import { START, RACE_DATE } from '../program.js';
 import * as storage from '../storage.js';
-import { toast, askConfirm, allSessions, fmtDur, fmtPace, pad2 } from '../util.js';
+import { toast, askConfirm, withLoading, allSessions, fmtDur, fmtPace, pad2 } from '../util.js';
 import { buildXlsx } from '../xlsx.js';
 
 export const APP_VERSION = '1.0.0';
@@ -73,6 +73,9 @@ export function render(root, { state, render: rerender }) {
   };
   $('#wipe').onclick = async () => {
     if (!(await askConfirm('Hapus semua data latihan? Tindakan ini tidak bisa dibatalkan.', { okText: 'Hapus', danger: true }))) return;
-    storage.clearAll(); toast('Semua data dihapus.'); rerender();
+    await withLoading('Menghapus semua data...', () => {
+      storage.clearAll(); rerender();
+    });
+    toast('Semua data dihapus.');
   };
 }

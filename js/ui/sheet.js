@@ -1,5 +1,5 @@
 // js/ui/sheet.js — bottom sheet "Catat latihan"
-import { esc, fmtKm, fmtPace, toast, askConfirm } from '../util.js';
+import { esc, fmtKm, fmtPace, toast, askConfirm, withLoading } from '../util.js';
 
 const RPE_DESC = {
   1: '1 — Sangat ringan (seperti jalan santai)',
@@ -141,11 +141,17 @@ export function openSheet({ session, log, onSave, onUndo }) {
     const e = { done: true, doneAt: editing ? log.doneAt : new Date().toISOString(), km, dur, rpe };
     const n = $('f-note').value.trim();
     if (n) e.note = n;
-    close(); onSave(e);
+    await withLoading(editing ? 'Menyimpan perubahan...' : 'Menyimpan catatan...', () => {
+      close(); onSave(e);
+    });
+    toast(editing ? 'Perubahan tersimpan.' : 'Catatan tersimpan.');
   });
   if (editing) $('f-undo').addEventListener('click', async () => {
     if (!(await askConfirm('Batalkan status selesai untuk sesi ini? Catatan sesi akan dihapus.', { okText: 'Ya', cancelText: 'Tidak', danger: true }))) return;
-    close(); onUndo();
+    await withLoading('Membatalkan catatan...', () => {
+      close(); onUndo();
+    });
+    toast('Status selesai dibatalkan.');
   });
   scrim.querySelector('.sheet').focus({ preventScroll: true });
 }
