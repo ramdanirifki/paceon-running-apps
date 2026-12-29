@@ -1,5 +1,5 @@
 // js/ui/sheet.js — bottom sheet "Catat latihan"
-import { esc, fmtKm, fmtPace, toast } from '../util.js';
+import { esc, fmtKm, fmtPace, toast, askConfirm } from '../util.js';
 
 const RPE_DESC = {
   1: '1 — Sangat ringan (seperti jalan santai)',
@@ -123,7 +123,7 @@ export function openSheet({ session, log, onSave, onUndo }) {
     upd();
   });
 
-  $('f-save').addEventListener('click', () => {
+  $('f-save').addEventListener('click', async () => {
     const km = parseKm(), dur = getDur();
     if (km === null || isNaN(km) || !dur || isNaN(dur) || !rpe) {
       const msg = (km !== null && isNaN(km)) ? 'Jarak tidak valid.'
@@ -134,19 +134,17 @@ export function openSheet({ session, log, onSave, onUndo }) {
       return;
     }
     if (editing && !hasChanged()) {
-      const msg = 'Belum ada perubahan data.';
-      $('f-err').textContent = msg;
-      toast(msg);
+      toast('Belum ada perubahan data.');
       return;
     }
-    if (editing && !confirm('Simpan perubahan catatan latihan ini?')) return;
+    if (editing && !(await askConfirm('Simpan perubahan catatan latihan ini?', { okText: 'Simpan' }))) return;
     const e = { done: true, doneAt: editing ? log.doneAt : new Date().toISOString(), km, dur, rpe };
     const n = $('f-note').value.trim();
     if (n) e.note = n;
     close(); onSave(e);
   });
-  if (editing) $('f-undo').addEventListener('click', () => {
-    if (!confirm('Batalkan status selesai untuk sesi ini? Catatan sesi akan dihapus.')) return;
+  if (editing) $('f-undo').addEventListener('click', async () => {
+    if (!(await askConfirm('Batalkan status selesai untuk sesi ini? Catatan sesi akan dihapus.', { okText: 'Batalkan', danger: true }))) return;
     close(); onUndo();
   });
   scrim.querySelector('.sheet').focus({ preventScroll: true });

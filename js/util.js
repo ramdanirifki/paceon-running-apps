@@ -53,6 +53,27 @@ export function toast(msg) {
   setTimeout(() => el.remove(), 2600);
 }
 
+export function askConfirm(msg, { okText = 'Ya', cancelText = 'Batal', danger = false } = {}) {
+  return new Promise((resolve) => {
+    const sc = document.createElement('div');
+    sc.className = 'scrim cfm';
+    sc.innerHTML = `<div class="cfm-box" role="alertdialog" aria-modal="true" aria-labelledby="cfm-m">
+      <p id="cfm-m">${esc(msg)}</p>
+      <div class="cfm-acts">
+        <button class="btn-sec" id="cfm-no" type="button">${esc(cancelText)}</button>
+        <button class="${danger ? 'btn-danger' : 'btn-primary'}" id="cfm-yes" type="button">${esc(okText)}</button>
+      </div></div>`;
+    document.body.appendChild(sc);
+    const done = (v) => { sc.remove(); document.removeEventListener('keydown', onK); resolve(v); };
+    const onK = (e) => { if (e.key === 'Escape') done(false); };
+    document.addEventListener('keydown', onK);
+    sc.addEventListener('click', (e) => { if (e.target === sc) done(false); });
+    sc.querySelector('#cfm-no').onclick = () => done(false);
+    sc.querySelector('#cfm-yes').onclick = () => done(true);
+    sc.querySelector('#cfm-no').focus();
+  });
+}
+
 export const ICON = {
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>',
   checkFill: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#0B0C0B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',

@@ -1,7 +1,7 @@
 // js/screens/pengaturan.js
 import { START, RACE_DATE } from '../program.js';
 import * as storage from '../storage.js';
-import { toast, allSessions, fmtDur, fmtPace, pad2 } from '../util.js';
+import { toast, askConfirm, allSessions, fmtDur, fmtPace, pad2 } from '../util.js';
 import { buildXlsx } from '../xlsx.js';
 
 export const APP_VERSION = '1.0.0';
@@ -67,12 +67,12 @@ export function render(root, { state, render: rerender }) {
     const err = storage.validate(obj);
     if (err) return toast(err);
     const n = Object.keys(obj.logs).length;
-    if (!confirm(`Impor ${n} sesi? Data saat ini akan ditimpa.`)) return;
+    if (!(await askConfirm(`Impor ${n} sesi? Data saat ini akan ditimpa.`, { okText: 'Impor' }))) return;
     storage.importObject(obj);
     toast('Impor berhasil.'); rerender();
   };
-  $('#wipe').onclick = () => {
-    if (!confirm('Hapus semua data latihan? Tindakan ini tidak bisa dibatalkan.')) return;
+  $('#wipe').onclick = async () => {
+    if (!(await askConfirm('Hapus semua data latihan? Tindakan ini tidak bisa dibatalkan.', { okText: 'Hapus', danger: true }))) return;
     storage.clearAll(); toast('Semua data dihapus.'); rerender();
   };
 }
