@@ -91,7 +91,7 @@ export function render(root, { render: rerender }) {
 
   const st = stats(list, logs, noRace);
   const hist = st.done.slice().sort((a, b) => b.date - a.date || b.s - a.s);
-  const keluhan = hist.filter((x) => logs[x.id].cond);
+  const catatan = hist.filter((x) => logs[x.id].note);
 
   let summary = '';
   if (ui.mode === 'total') {
@@ -128,8 +128,8 @@ export function render(root, { render: rerender }) {
       ${Object.entries(st.cls).map(([c, [a, b]]) => `<div class="brk"><span>${c}</span><span class="mono t2">${a}/${b}</span></div>`).join('')}</div>
     <div class="panel"><div class="mono" style="margin-bottom:6px">RIWAYAT SESI</div>
       ${hist.length ? hist.map(histRow).join('') : '<div class="empty">—</div>'}</div>
-    <div class="panel"><div class="mono" style="margin-bottom:6px">KELUHAN</div>
-      ${keluhan.length ? keluhan.map((x) => `<div class="hist"><div class="mono t2">${x.date.getDate()} ${MS[x.date.getMonth()]} ${x.date.getFullYear()}</div><div>${esc(logs[x.id].cond)}</div></div>`).join('') : '<div class="empty">—</div>'}</div>`;
+    <div class="panel"><div class="mono" style="margin-bottom:6px">CATATAN</div>
+      ${catatan.length ? catatan.map((x) => `<div class="hist"><div class="mono t2">${x.date.getDate()} ${MS[x.date.getMonth()]} ${x.date.getFullYear()}</div><div>${esc(logs[x.id].note)}</div></div>`).join('') : '<div class="empty">—</div>'}</div>`;
 
   const sel = root.querySelector('#sel');
   if (sel) sel.onchange = (e) => { ui[ui.mode === 'minggu' ? 'w' : 'm'] = +e.target.value; rerender(); };
