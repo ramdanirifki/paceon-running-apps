@@ -129,6 +129,10 @@ html.modal-open,body.modal-open{overflow:hidden;overscroll-behavior:none}
 .field input,.field textarea{width:100%;min-height:44px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);padding:10px 12px}
 .field textarea{resize:vertical;min-height:48px}
 .field input::placeholder,.field textarea::placeholder{color:var(--text-3)}
+.dur-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dur-cell{position:relative}
+.dur-cell input{padding-right:48px}
+.dur-cell span{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-family:var(--f-mono);font-size:9.5px;text-transform:uppercase;color:var(--text-3);pointer-events:none}
 .hint{color:var(--text-2);font-size:13px;margin-top:4px;min-height:18px}
 .sheet .hint:empty{display:none}
 .hint.err{color:var(--danger)}

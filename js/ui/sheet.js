@@ -1,5 +1,5 @@
 // js/ui/sheet.js — bottom sheet "Catat latihan"
-import { esc, fmtKm, fmtDur, parseDur, fmtPace, toast } from '../util.js';
+import { esc, fmtKm, fmtPace, toast } from '../util.js';
 
 const RPE_DESC = {
   1: '1 — Sangat ringan (seperti jalan santai)',
@@ -19,6 +19,10 @@ export function openSheet({ session, log, onSave, onUndo }) {
   const scrim = document.createElement('div');
   scrim.className = 'scrim';
   const kmVal = editing && log.km !== undefined ? fmtKm(log.km) : '';
+  const d0 = editing && log.dur ? log.dur : 0;
+  const hVal = d0 >= 3600 ? String(Math.floor(d0 / 3600)) : '';
+  const mVal = d0 ? String(Math.floor((d0 % 3600) / 60)) : '';
+  const sVal = d0 ? String(Math.round(d0 % 60)) : '';
   let rpe = editing && log.rpe ? log.rpe : null;
 
   scrim.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" tabindex="-1">
@@ -26,8 +30,12 @@ export function openSheet({ session, log, onSave, onUndo }) {
     <h2 id="sh-t">${editing ? 'Edit latihan' : 'Catat latihan'}</h2>
     <div class="field"><label class="mono" for="f-km">Jarak aktual (km)</label>
       <input id="f-km" inputmode="decimal" autocomplete="off" placeholder="Target ${esc(fmtKm(session.k))} km" value="${esc(kmVal)}"></div>
-    <div class="field"><label class="mono" for="f-dur">Durasi (m:ss atau h:mm:ss)</label>
-      <input id="f-dur" inputmode="numeric" autocomplete="off" placeholder="mis. 31:20" value="${editing && log.dur ? fmtDur(log.dur) : ''}">
+    <div class="field"><div class="mono" id="dur-l">Durasi</div>
+      <div class="dur-grid" role="group" aria-labelledby="dur-l">
+        <div class="dur-cell"><input id="f-h" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Jam" value="${hVal}"><span>Jam</span></div>
+        <div class="dur-cell"><input id="f-m" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Menit" value="${mVal}"><span>Menit</span></div>
+        <div class="dur-cell"><input id="f-s" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Detik" value="${sVal}"><span>Detik</span></div>
+      </div>
       <div class="hint" id="f-pace" aria-live="polite"></div></div>
     <div class="field"><div class="mono" id="rpe-l">RPE · Tingkat kelelahan (1–10)</div>
       <div class="rpe" role="group" aria-labelledby="rpe-l">${[1,2,3,4,5,6,7,8,9,10].map((n) => `<button type="button" data-r="${n}" aria-pressed="${rpe === n}" aria-label="RPE ${n}">${n}</button>`).join('')}</div>
@@ -72,12 +80,25 @@ export function openSheet({ session, log, onSave, onUndo }) {
     const v = Number(t);
     return isFinite(v) && v >= 0 && v < 500 ? v : NaN;
   };
+  const parsePart = (el, max) => {
+    const t = el.value.trim();
+    if (!t) return 0;
+    if (!/^\d+$/.test(t)) return NaN;
+    const v = Number(t);
+    return v <= max ? v : NaN;
+  };
+  const getDur = () => {
+    const h = parsePart($('f-h'), 24), m = parsePart($('f-m'), 59), s = parsePart($('f-s'), 59);
+    if (isNaN(h) || isNaN(m) || isNaN(s)) return NaN;
+    const total = h * 3600 + m * 60 + s;
+    return total > 0 ? total : null;
+  };
   const isReady = () => {
-    const km = parseKm(), d = parseDur($('f-dur').value);
+    const km = parseKm(), d = getDur();
     return km !== null && !isNaN(km) && d !== null && !isNaN(d) && d > 0 && rpe !== null;
   };
   const upd = () => {
-    const km = parseKm(), d = parseDur($('f-dur').value);
+    const km = parseKm(), d = getDur();
     $('f-pace').textContent = km && d && !isNaN(km) && !isNaN(d) ? 'Pace rata-rata: ' + fmtPace(d, km) : '';
     $('f-rpe-desc').textContent = rpe ? RPE_DESC[rpe] : '1–2 Santai · 3–4 Nyaman · 5–6 Sedang · 7–8 Berat · 9–10 Maks';
     $('f-err').textContent = '';
@@ -85,8 +106,7 @@ export function openSheet({ session, log, onSave, onUndo }) {
     $('f-save').setAttribute('aria-disabled', String(!ok));
     $('f-save').classList.toggle('is-disabled', !ok);
   };
-  $('f-km').addEventListener('input', upd);
-  $('f-dur').addEventListener('input', upd);
+  ['f-km', 'f-h', 'f-m', 'f-s'].forEach((id) => $(id).addEventListener('input', upd));
   upd();
 
   scrim.querySelector('.rpe').addEventListener('click', (e) => {
@@ -97,10 +117,10 @@ export function openSheet({ session, log, onSave, onUndo }) {
   });
 
   $('f-save').addEventListener('click', () => {
-    const km = parseKm(), dur = parseDur($('f-dur').value);
+    const km = parseKm(), dur = getDur();
     if (km === null || isNaN(km) || !dur || isNaN(dur) || !rpe) {
       const msg = (km !== null && isNaN(km)) ? 'Jarak tidak valid.'
-        : (dur !== null && isNaN(dur)) ? 'Format durasi tidak valid (contoh: 31:20).'
+        : isNaN(dur) ? 'Menit dan detik maksimal 59.'
         : 'Isi jarak, durasi, dan RPE terlebih dahulu.';
       $('f-err').textContent = msg;
       toast(msg);
