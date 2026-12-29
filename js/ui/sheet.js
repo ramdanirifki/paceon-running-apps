@@ -18,12 +18,15 @@ export function openSheet({ session, log, onSave, onUndo }) {
   const editing = !!(log && log.done);
   const scrim = document.createElement('div');
   scrim.className = 'scrim';
-  const kmVal = editing && log.km !== undefined ? fmtKm(log.km) : '';
+  const km0 = editing && log.km !== undefined ? log.km : null;
+  const kmVal = km0 !== null ? fmtKm(km0) : '';
   const d0 = editing && log.dur ? log.dur : 0;
   const hVal = d0 >= 3600 ? String(Math.floor(d0 / 3600)) : '';
   const mVal = d0 ? String(Math.floor((d0 % 3600) / 60)) : '';
   const sVal = d0 ? String(Math.round(d0 % 60)) : '';
-  let rpe = editing && log.rpe ? log.rpe : null;
+  const rpe0 = editing && log.rpe ? log.rpe : null;
+  const note0 = editing && log.note ? log.note.trim() : '';
+  let rpe = rpe0;
 
   scrim.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" tabindex="-1">
     <div class="sh-head">
@@ -93,9 +96,13 @@ export function openSheet({ session, log, onSave, onUndo }) {
     const total = h * 3600 + m * 60 + s;
     return total > 0 ? total : null;
   };
+  const hasChanged = () => {
+    if (!editing) return true;
+    return parseKm() !== km0 || getDur() !== (d0 || null) || rpe !== rpe0 || $('f-note').value.trim() !== note0;
+  };
   const isReady = () => {
     const km = parseKm(), d = getDur();
-    return km !== null && !isNaN(km) && d !== null && !isNaN(d) && d > 0 && rpe !== null;
+    return km !== null && !isNaN(km) && d !== null && !isNaN(d) && d > 0 && rpe !== null && hasChanged();
   };
   const upd = () => {
     const km = parseKm(), d = getDur();
@@ -106,7 +113,7 @@ export function openSheet({ session, log, onSave, onUndo }) {
     $('f-save').setAttribute('aria-disabled', String(!ok));
     $('f-save').classList.toggle('is-disabled', !ok);
   };
-  ['f-km', 'f-h', 'f-m', 'f-s'].forEach((id) => $(id).addEventListener('input', upd));
+  ['f-km', 'f-h', 'f-m', 'f-s', 'f-note'].forEach((id) => $(id).addEventListener('input', upd));
   upd();
 
   scrim.querySelector('.rpe').addEventListener('click', (e) => {
@@ -126,11 +133,21 @@ export function openSheet({ session, log, onSave, onUndo }) {
       toast(msg);
       return;
     }
+    if (editing && !hasChanged()) {
+      const msg = 'Belum ada perubahan data.';
+      $('f-err').textContent = msg;
+      toast(msg);
+      return;
+    }
+    if (editing && !confirm('Simpan perubahan catatan latihan ini?')) return;
     const e = { done: true, doneAt: editing ? log.doneAt : new Date().toISOString(), km, dur, rpe };
     const n = $('f-note').value.trim();
     if (n) e.note = n;
     close(); onSave(e);
   });
-  if (editing) $('f-undo').addEventListener('click', () => { close(); onUndo(); });
+  if (editing) $('f-undo').addEventListener('click', () => {
+    if (!confirm('Batalkan status selesai untuk sesi ini? Catatan sesi akan dihapus.')) return;
+    close(); onUndo();
+  });
   scrim.querySelector('.sheet').focus({ preventScroll: true });
 }
