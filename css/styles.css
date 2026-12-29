@@ -104,6 +104,7 @@ nav button[aria-current=page]{color:var(--accent)}
 .hist:first-of-type{border-top:0}
 .hist b{font-weight:600}
 .hist .meta{color:var(--text-2);font-size:13px}
+.panel-scroll{max-height:310px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .empty{color:var(--text-3);padding:8px 0}
 .bar{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden;margin-top:10px}
 .bar i{display:block;height:100%;background:var(--accent)}
