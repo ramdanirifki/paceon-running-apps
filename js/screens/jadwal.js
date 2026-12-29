@@ -42,7 +42,7 @@ export function render(root, { state, render: rerender }) {
       <select id="wsel" aria-label="Pilih minggu">${opts}</select>
       <button class="sq" id="wnext" aria-label="Minggu berikutnya" ${w === TOTAL_WEEKS ? 'disabled style="opacity:.4"' : ''}>${ICON.right}</button>
     </div>
-    ${isToday ? '' : '<button class="btn-today" id="today" type="button">Lihat latihan hari ini</button>'}
+    ${isToday ? '' : '<button class="btn-today" id="today" type="button">Jadwal terdekat</button>'}
     <article class="card ${x.race ? 'race' : ''} anim" id="card" style="--dx:${state.dx || 0}px">
       ${x.race ? '<span class="race-pill">MARATHON</span>' : ''}
       <div class="mono t2">${x.d}</div>
