@@ -33,7 +33,7 @@ nav.addEventListener('click', (e) => {
   if (!b || b.dataset.tab === state.tab) return;
   state.tab = b.dataset.tab;
   render();
-  window.scrollTo(0, 0);
+  view.scrollTo(0, 0);
 });
 
 render();
