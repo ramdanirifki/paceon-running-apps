@@ -75,9 +75,10 @@ export function render(root, { state, render: rerender }) {
   const q = (i) => root.querySelector(i);
   q('#next').onclick = next;
   q('#prev').onclick = prev;
-  q('#wprev').onclick = () => w > 1 && go(w - 1, 0, -16);
-  q('#wnext').onclick = () => w < TOTAL_WEEKS && go(w + 1, 0, 16);
-  q('#wsel').onchange = (e) => go(+e.target.value, 0, 0);
+  const weekStart = (nw) => (nw === cur.w ? cur.s : 0);
+  q('#wprev').onclick = () => w > 1 && go(w - 1, weekStart(w - 1), -16);
+  q('#wnext').onclick = () => w < TOTAL_WEEKS && go(w + 1, weekStart(w + 1), 16);
+  q('#wsel').onchange = (e) => { const nw = +e.target.value; go(nw, weekStart(nw), 0); };
   const t = q('#today');
   if (t) t.onclick = () => { const p = startPosition(new Date()); go(p.w, p.s, 0); };
 
