@@ -144,7 +144,7 @@ export function openSheet({ session, log, onSave, onUndo }) {
     close(); onSave(e);
   });
   if (editing) $('f-undo').addEventListener('click', async () => {
-    if (!(await askConfirm('Batalkan status selesai untuk sesi ini? Catatan sesi akan dihapus.', { okText: 'Ya', danger: true }))) return;
+    if (!(await askConfirm('Batalkan status selesai untuk sesi ini? Catatan sesi akan dihapus.', { okText: 'Ya', cancelText: 'Tidak', danger: true }))) return;
     close(); onUndo();
   });
   scrim.querySelector('.sheet').focus({ preventScroll: true });
