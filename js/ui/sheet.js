@@ -69,7 +69,7 @@ export function openSheet({ session, log, onSave, onUndo }) {
     prevFocus && prevFocus.focus && prevFocus.focus();
   };
   const onKey = (e) => { if (e.key === 'Escape') close(); };
-  const onPop = () => close(true);
+  const onPop = () => { if (!window.__mcCfm) close(true); };
   history.pushState({ mcSheet: true }, '');
   document.addEventListener('keydown', onKey);
   window.addEventListener('popstate', onPop);

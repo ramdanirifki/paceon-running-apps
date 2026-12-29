@@ -64,9 +64,30 @@ export function askConfirm(msg, { okText = 'Ya', cancelText = 'Batal', danger = 
         <button class="${danger ? 'btn-danger' : 'btn-primary'}" id="cfm-yes" type="button">${esc(okText)}</button>
       </div></div>`;
     document.body.appendChild(sc);
-    const done = (v) => { sc.remove(); document.removeEventListener('keydown', onK); resolve(v); };
+    let closed = false;
+    window.__mcCfm = true;
+    const done = (v, fromPop = false) => {
+      if (closed) return;
+      closed = true;
+      sc.remove();
+      document.removeEventListener('keydown', onK);
+      window.removeEventListener('popstate', onPop);
+      if (!fromPop && history.state && history.state.mcConfirm) {
+        let settled = false;
+        const fin = () => { if (settled) return; settled = true; window.__mcCfm = false; resolve(v); };
+        window.addEventListener('popstate', fin, { once: true });
+        setTimeout(fin, 120);
+        history.back();
+      } else {
+        window.__mcCfm = false;
+        resolve(v);
+      }
+    };
     const onK = (e) => { if (e.key === 'Escape') done(false); };
+    const onPop = () => done(false, true);
+    history.pushState({ mcConfirm: true }, '');
     document.addEventListener('keydown', onK);
+    window.addEventListener('popstate', onPop);
     sc.addEventListener('click', (e) => { if (e.target === sc) done(false); });
     sc.querySelector('#cfm-no').onclick = () => done(false);
     sc.querySelector('#cfm-yes').onclick = () => done(true);
