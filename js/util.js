@@ -53,7 +53,7 @@ export function toast(msg) {
   setTimeout(() => el.remove(), 2600);
 }
 
-export function askConfirm(msg, { okText = 'Ya', cancelText = 'Batal', danger = false } = {}) {
+export function askConfirm(msg, { okText = 'Ya', cancelText = 'Kembali', danger = false } = {}) {
   return new Promise((resolve) => {
     const sc = document.createElement('div');
     sc.className = 'scrim cfm';
