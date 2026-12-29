@@ -99,7 +99,7 @@ nav button[aria-current=page]{color:var(--accent)}
 .chart svg{display:block}
 .chart text{font-family:var(--f-mono);font-size:9px;fill:var(--text-3)}
 .brk{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--border)}
-.brk:first-of-type{border-top:0}
+.brk:first-of-type,.mono+.brk{border-top:0}
 .hist{display:block;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--border)}
 .hist:first-of-type{border-top:0}
 .hist b{font-weight:600}
